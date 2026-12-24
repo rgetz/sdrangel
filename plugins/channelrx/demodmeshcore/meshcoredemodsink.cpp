@@ -37,6 +37,7 @@
 MeshcoreDemodSink::MeshcoreDemodSink() :
     m_decodeMsg(nullptr),
     m_decoderMsgQueue(nullptr),
+    m_valid(false),
     m_fftSequence(-1),
     m_downChirps(nullptr),
     m_upChirps(nullptr),
@@ -185,7 +186,7 @@ void MeshcoreDemodSink::initSF(unsigned int sf, unsigned int deBits)
 
 void MeshcoreDemodSink::feed(const SampleVector::const_iterator& begin, const SampleVector::const_iterator& end)
 {
-    if ((m_channelSampleRate <= 0) || (m_bandwidth <= 0) || (m_interpolatorDistance <= 0.0f)) {
+    if (!m_valid) {
         return;
     }
 
@@ -1249,11 +1250,7 @@ void MeshcoreDemodSink::applyChannelSettings(int channelSampleRate, int bandwidt
     if ((channelSampleRate <= 0) || (bandwidth <= 0))
     {
         qDebug() << "MeshcoreDemodSink::applyChannelSettings: ignoring invalid settings";
-        m_channelSampleRate = channelSampleRate;
-        m_bandwidth = bandwidth;
-        m_channelFrequencyOffset = channelFrequencyOffset;
-        m_interpolatorDistance = 0;
-        m_sampleDistanceRemain = 0;
+        m_valid = false;
         return;
     }
 
@@ -1293,6 +1290,7 @@ void MeshcoreDemodSink::applyChannelSettings(int channelSampleRate, int bandwidt
     m_channelSampleRate = channelSampleRate;
     m_bandwidth = bandwidth;
     m_channelFrequencyOffset = channelFrequencyOffset;
+    m_valid = true;
 }
 
 void MeshcoreDemodSink::applySettings(const MeshcoreDemodSettings& settings, bool force)
